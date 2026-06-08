@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chrome Extension Toolkit — Screenshots, Responsive, Scraping, SEO & Counters</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #07080f;
+  --layer1:   #0e0f1a;
+  --layer2:   #141525;
+  --layer3:   #1c1d30;
+  --border:   #252640;
+  --text:     #e2e2f0;
+  --muted:    #6b6b90;
+  --dim:      #3a3a58;
+
+  --c1: #6c63ff;  /* purple  */
+  --c2: #ff5f87;  /* pink    */
+  --c3: #00d9a5;  /* teal    */
+  --c4: #ffae42;  /* amber   */
+  --c5: #41c8ff;  /* cyan    */
+
+  --cat1: #6c63ff;
+  --cat2: #ff5f87;
+  --cat3: #00d9a5;
+  --cat4: #ff6b35;
+  --cat5: #41c8ff;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* noise texture */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0; opacity: 0.4;
+}
+
+/* ─── HERO ─── */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 72px 24px 56px;
+  text-align: center;
+  z-index: 1;
+}
+.hero-orbs {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px); opacity: 0.18;
+}
+.orb1 { width: 500px; height: 500px; background: var(--c1); top: -200px; left: -100px; }
+.orb2 { width: 400px; height: 400px; background: var(--c2); top: -150px; right: -80px; }
+.orb3 { width: 300px; height: 300px; background: var(--c3); bottom: -100px; left: 50%; transform: translateX(-50%); }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(108,99,255,0.15);
+  border: 1px solid rgba(108,99,255,0.35);
+  color: #a89cff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  padding: 5px 14px; border-radius: 20px;
+  margin-bottom: 22px;
+}
+
+h1 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(32px, 6vw, 68px);
+  font-weight: 800; line-height: 1.05;
+  letter-spacing: -1.5px;
+  background: linear-gradient(135deg, #fff 0%, #c9c4ff 45%, #ff9dc2 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 14px;
+}
+.hero-desc {
+  max-width: 580px; margin: 0 auto 36px;
+  color: var(--muted); font-size: 16px; line-height: 1.7;
+}
+
+/* stat strip */
+.stats {
+  display: flex; justify-content: center; gap: 0;
+  flex-wrap: wrap;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  max-width: 680px; margin: 0 auto;
+  background: var(--layer1);
+}
+.stat {
+  flex: 1; min-width: 120px;
+  padding: 18px 12px; text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat:last-child { border-right: none; }
+.stat-n {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 26px; font-weight: 800;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-l {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px;
+}
+
+/* ─── SEARCH ─── */
+.search-row {
+  max-width: 560px; margin: 40px auto 0;
+  padding: 0 20px;
+  position: relative; z-index: 2;
+}
+.search-row input {
+  width: 100%;
+  background: var(--layer2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font-family: inherit; font-size: 14px;
+  padding: 14px 18px 14px 48px;
+  outline: none;
+  transition: border-color .25s, box-shadow .25s;
+}
+.search-row input:focus {
+  border-color: var(--c1);
+  box-shadow: 0 0 0 3px rgba(108,99,255,.12);
+}
+.si {
+  position: absolute; left: 36px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted); font-size: 16px;
+  pointer-events: none;
+}
+
+/* ─── NAV TABS ─── */
+.nav {
+  display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+  padding: 32px 20px 0;
+  position: relative; z-index: 2;
+}
+.nav-btn {
+  display: flex; align-items: center; gap: 7px;
+  padding: 9px 18px;
+  border-radius: 30px;
+  border: 1px solid var(--border);
+  background: var(--layer2);
+  color: var(--muted);
+  font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all .2s;
+}
+.nav-btn .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: currentColor; opacity: .5;
+  transition: opacity .2s;
+}
+.nav-btn:hover { color: var(--text); border-color: var(--dim); }
+.nav-btn.on { border-color: currentColor; }
+.nav-btn.on .dot { opacity: 1; }
+.nav-btn[data-cat="all"]         { color: #fff; }
+.nav-btn[data-cat="screenshot"]  { color: var(--cat1); }
+.nav-btn[data-cat="responsive"]  { color: var(--cat2); }
+.nav-btn[data-cat="scraping"]    { color: var(--cat3); }
+.nav-btn[data-cat="counter"]     { color: var(--cat4); }
+.nav-btn[data-cat="seo"]         { color: var(--cat5); }
+
+/* ─── MAIN ─── */
+main {
+  max-width: 1280px; margin: 0 auto;
+  padding: 48px 20px 100px;
+  position: relative; z-index: 1;
+}
+
+/* ─── SECTION ─── */
+.section { margin-bottom: 72px; }
+.section.hidden-sec { display: none; }
+
+.sec-head {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.sec-head::after {
+  content: '';
+  position: absolute; bottom: -1px; left: 0;
+  height: 2px; width: 80px;
+  border-radius: 2px;
+}
+.sec-screenshot .sec-head::after { background: var(--cat1); }
+.sec-responsive  .sec-head::after { background: var(--cat2); }
+.sec-scraping    .sec-head::after { background: var(--cat3); }
+.sec-counter     .sec-head::after { background: var(--cat4); }
+.sec-seo         .sec-head::after { background: var(--cat5); }
+
+.sec-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.sec-screenshot .sec-icon { background: rgba(108,99,255,.15); }
+.sec-responsive  .sec-icon { background: rgba(255,95,135,.15); }
+.sec-scraping    .sec-icon { background: rgba(0,217,165,.15); }
+.sec-counter     .sec-icon { background: rgba(255,107,53,.15); }
+.sec-seo         .sec-icon { background: rgba(65,200,255,.15); }
+
+.sec-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 22px; font-weight: 700; color: #fff;
+}
+.sec-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.sec-badge {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; padding: 4px 12px;
+  border-radius: 20px; border: 1px solid var(--border);
+  color: var(--muted); white-space: nowrap;
+}
+
+/* ─── GRID ─── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 16px;
+}
+
+/* ─── CARD ─── */
+.card {
+  background: var(--layer1);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex; flex-direction: column; gap: 14px;
+  position: relative; overflow: hidden;
+  transition: transform .22s, border-color .22s, box-shadow .22s;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 48px rgba(0,0,0,.5);
+}
+.card.hidden-card { display: none; }
+
+/* left accent bar */
+.card::before {
+  content: '';
+  position: absolute; left: 0; top: 16px; bottom: 16px;
+  width: 3px; border-radius: 0 3px 3px 0;
+  opacity: 0; transition: opacity .22s;
+}
+.card:hover::before { opacity: 1; }
+
+.sec-screenshot .card::before  { background: var(--cat1); }
+.sec-responsive  .card::before { background: var(--cat2); }
+.sec-scraping    .card::before { background: var(--cat3); }
+.sec-counter     .card::before { background: var(--cat4); }
+.sec-seo         .card::before { background: var(--cat5); }
+
+.sec-screenshot .card:hover  { border-color: rgba(108,99,255,.35); }
+.sec-responsive  .card:hover { border-color: rgba(255,95,135,.35); }
+.sec-scraping    .card:hover { border-color: rgba(0,217,165,.35); }
+.sec-counter     .card:hover { border-color: rgba(255,107,53,.35); }
+.sec-seo         .card:hover { border-color: rgba(65,200,255,.35); }
+
+/* gem badge */
+.gem {
+  position: absolute; top: 14px; right: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 6px;
+  background: rgba(255,174,66,.12);
+  border: 1px solid rgba(255,174,66,.3);
+  color: var(--c4);
+}
+
+/* card top */
+.card-top { display: flex; align-items: flex-start; gap: 13px; }
+.emoji-box {
+  width: 48px; height: 48px; flex-shrink: 0;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  background: var(--layer3);
+}
+.info { flex: 1; min-width: 0; }
+.name {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 15px; font-weight: 700; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.meta { display: flex; gap: 8px; align-items: center; margin-top: 3px; }
+.price {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; padding: 2px 7px; border-radius: 5px;
+}
+.price.free     { background: rgba(0,217,165,.12); color: var(--c3); border: 1px solid rgba(0,217,165,.25); }
+.price.freemium { background: rgba(108,99,255,.12); color: #a89cff; border: 1px solid rgba(108,99,255,.25); }
+.price.paid     { background: rgba(255,174,66,.12); color: var(--c4); border: 1px solid rgba(255,174,66,.25); }
+.stars { font-size: 11px; color: var(--c4); font-family: 'JetBrains Mono', monospace; }
+
+/* description */
+.desc { font-size: 13px; color: #9898b8; line-height: 1.65; flex: 1; }
+
+/* tags */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: .3px;
+  padding: 3px 8px; border-radius: 6px;
+  background: var(--layer3);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* footer */
+.card-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.users { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+.btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  text-decoration: none; font-size: 12px; font-weight: 600;
+  padding: 7px 16px; border-radius: 9px;
+  border: 1px solid;
+  transition: all .2s;
+}
+.sec-screenshot .btn { color: var(--cat1); border-color: rgba(108,99,255,.35); }
+.sec-screenshot .btn:hover { background: var(--cat1); color: #fff; border-color: var(--cat1); }
+.sec-responsive  .btn { color: var(--cat2); border-color: rgba(255,95,135,.35); }
+.sec-responsive  .btn:hover { background: var(--cat2); color: #fff; border-color: var(--cat2); }
+.sec-scraping    .btn { color: var(--cat3); border-color: rgba(0,217,165,.35); }
+.sec-scraping    .btn:hover { background: var(--cat3); color: #000; border-color: var(--cat3); }
+.sec-counter     .btn { color: var(--cat4); border-color: rgba(255,107,53,.35); }
+.sec-counter     .btn:hover { background: var(--cat4); color: #fff; border-color: var(--cat4); }
+.sec-seo         .btn { color: var(--cat5); border-color: rgba(65,200,255,.35); }
+.sec-seo         .btn:hover { background: var(--cat5); color: #000; border-color: var(--cat5); }
+
+/* ─── FEATURE STRIP inside card ─── */
+.features {
+  display: flex; flex-direction: column; gap: 5px;
+}
+.feat {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 12px; color: #8888aa;
+}
+.feat-dot {
+  width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0;
+  margin-top: 6px;
+}
+.sec-screenshot .feat-dot { background: var(--cat1); }
+.sec-responsive  .feat-dot { background: var(--cat2); }
+.sec-scraping    .feat-dot { background: var(--cat3); }
+.sec-counter     .feat-dot { background: var(--cat4); }
+.sec-seo         .feat-dot { background: var(--cat5); }
+
+/* ─── FOOTER ─── */
+footer {
+  text-align: center; padding: 36px 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted); font-size: 12px;
+  position: relative; z-index: 1;
+}
+footer strong { color: var(--text); }
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:640px){
+  .stats { flex-direction: column; }
+  .stat { border-right: none; border-bottom: 1px solid var(--border); }
+  .stat:last-child { border-bottom: none; }
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-orbs">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+  <div class="pill">⚡ Developer & Marketer Toolkit 2025–2026</div>
+  <h1>5 Power Categories.<br>40+ Chrome Extensions.</h1>
+  <p class="hero-desc">Deep-dive into Screenshots, Responsive Testing, Web Scraping, Page Counters, and SEO — with detailed descriptions, features, and direct install links.</p>
+  <div class="stats">
+    <div class="stat"><div class="stat-n" style="color:var(--cat1)">8</div><div class="stat-l">Screenshot Tools</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--cat2)">7</div><div class="stat-l">Responsive Viewers</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--cat3)">8</div><div class="stat-l">Web Scrapers</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--cat4)">6</div><div class="stat-l">Page Counters</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--cat5)">12</div><div class="stat-l">SEO Extensions</div></div>
+  </div>
+</header>
+
+<!-- SEARCH -->
+<div class="search-row">
+  <span class="si">🔍</span>
+  <input type="text" id="q" placeholder="Search by name, feature, or keyword…" oninput="doFilter()">
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn on" data-cat="all"         onclick="setcat('all',this)">        <span class="dot"></span> All Extensions</button>
+  <button class="nav-btn"    data-cat="screenshot"  onclick="setcat('screenshot',this)"> <span class="dot"></span> 📸 Screenshots</button>
+  <button class="nav-btn"    data-cat="responsive"  onclick="setcat('responsive',this)"> <span class="dot"></span> 📱 Responsive</button>
+  <button class="nav-btn"    data-cat="scraping"    onclick="setcat('scraping',this)">   <span class="dot"></span> 🕷 Scraping</button>
+  <button class="nav-btn"    data-cat="counter"     onclick="setcat('counter',this)">    <span class="dot"></span> 🔢 Counters</button>
+  <button class="nav-btn"    data-cat="seo"         onclick="setcat('seo',this)">        <span class="dot"></span> 🚀 SEO</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════════ -->
+<main>
+
+<!-- ██ 1. SCREENSHOTS ██ -->
+<section class="section sec-screenshot" data-cat="screenshot">
+  <div class="sec-head">
+    <div class="sec-icon">📸</div>
+    <div>
+      <div class="sec-title">Full-Page Screenshots & Capture</div>
+      <div class="sec-sub">Capture, annotate, and share entire webpages — including below-the-fold content</div>
+    </div>
+    <span class="sec-badge">8 extensions</span>
+  </div>
+  <div class="grid">
+
+    <div class="card" data-search="gofullpage full page screenshot png pdf capture scroll lazy">
+      <div class="card-top">
+        <div class="emoji-box">📄</div>
+        <div class="info">
+          <div class="name">GoFullPage — Full Page Screenshot</div>
+          <div class="meta">
+            <span class="price freemium">Freemium</span>
+            <span class="stars">⭐ 4.9</span>
+          </div>
+        </div>
+      </div>
+      <p class="desc">The gold standard of full-page capture. Scrolls the entire webpage automatically and stitches it into one seamless PNG, JPEG, or PDF — handling infinite scroll, lazy-loaded images, and sticky headers perfectly. With 10M+ users and 84,000 five-star reviews, it's the most trusted screenshot extension on the Chrome Web Store. Used by developers for QA reports, designers for client previews, and PMs for archiving page states before deploys.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Captures full scrollable height — not just the visible viewport</div>
+        <div class="feat"><div class="feat-dot"></div> Outputs: PNG, JPEG, or PDF — your choice per capture</div>
+        <div class="feat"><div class="feat-dot"></div> Handles lazy-loaded images and sticky/fixed headers</div>
+        <div class="feat"><div class="feat-dot"></div> Built-in image editor: crop, annotate, draw, add text</div>
+      </div>
+      <div class="tags"><span class="tag">Full Page</span><span class="tag">PNG</span><span class="tag">PDF</span><span class="tag">QA</span><span class="tag">10M Users</span></div>
+      <div class="card-foot">
+        <span class="users">👥 10M+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/gofullpage-full-page-scre/fdpohaocaechififmbbbbbknoalclacl" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="nimbus screenshot screen video annotate blur fullpage record">
+      <div class="card-top">
+        <div class="emoji-box">🎞️</div>
+        <div class="info">
+          <div class="name">Nimbus Screenshot & Screen Video</div>
+          <div class="meta"><span class="price freemium">Freemium</span><span class="stars">⭐ 4.6</span></div>
+        </div>
+      </div>
+      <p class="desc">A full capture suite in one extension. Take full-page screenshots, visible-area grabs, or selected-region captures. Record screen videos with audio. Annotate using arrows, shapes, text, highlighter, and blur tools for sensitive data. Export to Google Drive, Slack, Notion, or your device. Great for QA bug reports, client walkthroughs, and tutorial creation — the blur tool alone makes it indispensable for GDPR-conscious teams.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> 6 capture modes: full page, visible, region, scroll, tab, desktop</div>
+        <div class="feat"><div class="feat-dot"></div> Blur tool: hide sensitive information before sharing</div>
+        <div class="feat"><div class="feat-dot"></div> Screen video recording with mic and webcam overlay</div>
+        <div class="feat"><div class="feat-dot"></div> Direct export to Notion, Slack, JIRA, Confluence</div>
+      </div>
+      <div class="tags"><span class="tag">Annotate</span><span class="tag">Blur</span><span class="tag">Video</span><span class="tag">Slack</span></div>
+      <div class="card-foot">
+        <span class="users">👥 1M+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/nimbus-screenshot-screen/bpconcjcammlapcogcnnelfmaeghhagj" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="lightshot screenshot quick share clipboard arrows fast">
+      <div class="card-top">
+        <div class="emoji-box">⚡</div>
+        <div class="info">
+          <div class="name">Lightshot</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.5</span></div>
+        </div>
+      </div>
+      <p class="desc">The fastest, most lightweight screenshot tool available. Press a hotkey, drag to select any area, immediately add arrows, text, rectangles, or lines, then hit copy to clipboard or upload for an instant shareable URL. Zero setup, zero learning curve — ready in 3 seconds. Available cross-platform on Windows, Mac, Chrome, Firefox, and Opera. Perfect for rapid-fire communication in dev teams or with clients.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Keyboard shortcut triggered: instant, friction-free capture</div>
+        <div class="feat"><div class="feat-dot"></div> Instant shareable URL after upload — no account required</div>
+        <div class="feat"><div class="feat-dot"></div> Cross-platform: Chrome, Firefox, Windows, Mac app</div>
+      </div>
+      <div class="tags"><span class="tag">Fast</span><span class="tag">Clipboard</span><span class="tag">Hotkey</span><span class="tag">Free</span></div>
+      <div class="card-foot">
+        <span class="users">👥 5M+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/lightshot-screenshot-tool/mbniclmhobmnbdlbpiphghaielnnpgdp" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="markup hero scrolling screenshot annotate callouts cloud share">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">🖊️</div>
+        <div class="info">
+          <div class="name">Markup Hero</div>
+          <div class="meta"><span class="price freemium">Freemium</span><span class="stars">⭐ 4.5</span></div>
+        </div>
+      </div>
+      <p class="desc">Captures full scrolling screenshots and opens them instantly in a rich annotation editor with callout bubbles, arrows, freehand drawing, highlights, blur, and text labels. Every annotation is saved to the cloud with a permanent shareable URL — you can edit and update the annotation even after sharing the link, and recipients see the latest version. Built for async teams, designers doing design reviews, and dev teams filing visual bug reports.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Live annotations: edit the shared image after sending the link</div>
+        <div class="feat"><div class="feat-dot"></div> Callout bubbles — numbered, connected to specific elements</div>
+        <div class="feat"><div class="feat-dot"></div> Cloud history: all screenshots stored and searchable</div>
+        <div class="feat"><div class="feat-dot"></div> Add logos or text overlays for branded client reports</div>
+      </div>
+      <div class="tags"><span class="tag">Callouts</span><span class="tag">Cloud</span><span class="tag">Live Edit</span><span class="tag">Brand</span></div>
+      <div class="card-foot">
+        <span class="users">👥 100K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/screenshot-markup-hero-sc/bfimmnpbjccjihohjkimphincpljlpib" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="awesome screenshot record full page video annotate share team">
+      <div class="card-top">
+        <div class="emoji-box">🌟</div>
+        <div class="info">
+          <div class="name">Awesome Screenshot & Recorder</div>
+          <div class="meta"><span class="price freemium">Freemium</span><span class="stars">⭐ 4.6</span></div>
+        </div>
+      </div>
+      <p class="desc">Combines screen capture with screen recording in one polished extension. Capture full page, selected area, or just the visible screen — with delayed capture for catching hover states. Record screen videos with or without webcam bubble. Annotate screenshots with shapes, arrows, text, and emojis. AI-powered step-guide creation available (similar to Scribe). Integrates with Jira, Slack, Asana, Trello, and Linear for frictionless bug filing.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Delayed capture: set a timer to catch dropdown/hover states</div>
+        <div class="feat"><div class="feat-dot"></div> Screen recording: webcam bubble + mic overlay option</div>
+        <div class="feat"><div class="feat-dot"></div> Direct send to Jira, Slack, Asana, Trello, Linear</div>
+        <div class="feat"><div class="feat-dot"></div> AI step-guide generator from recordings</div>
+      </div>
+      <div class="tags"><span class="tag">Capture+Record</span><span class="tag">Jira</span><span class="tag">Hover</span><span class="tag">AI Steps</span></div>
+      <div class="card-foot">
+        <span class="users">👥 3M+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/awesome-screenshot-and-sc/nlipoenfbbikpbjkfpfillcgkoblgpmj" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="fireshot capture full page save pdf doc jpg complete">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">🔥</div>
+        <div class="info">
+          <div class="name">FireShot — Full Page Screenshot</div>
+          <div class="meta"><span class="price freemium">Freemium</span><span class="stars">⭐ 4.5</span></div>
+        </div>
+      </div>
+      <p class="desc">One of the oldest and most reliable full-page capture tools — works entirely offline, saving captures to your device without any cloud upload. Captures complete pages including dynamic/JavaScript-rendered content. Save as PNG, JPEG, PDF, or GIF. The Pro version adds a PDF editor with text, shapes, and sticky notes. Beloved by developers who prefer privacy and local storage over cloud-based tools.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Works 100% offline — no cloud upload, privacy-first</div>
+        <div class="feat"><div class="feat-dot"></div> Exports: PNG, JPEG, GIF, PDF (with annotations in Pro)</div>
+        <div class="feat"><div class="feat-dot"></div> Captures JavaScript-rendered and AJAX-loaded content</div>
+        <div class="feat"><div class="feat-dot"></div> Batch capture: save multiple tabs at once</div>
+      </div>
+      <div class="tags"><span class="tag">Offline</span><span class="tag">Privacy</span><span class="tag">PDF</span><span class="tag">Batch</span></div>
+      <div class="card-foot">
+        <span class="users">👥 2M+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/take-webpage-screenshots/mcbpblocgmgfnpjjppndjkmgjaogfceg" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="tab capture screenshot current tab window cropped">
+      <div class="card-top">
+        <div class="emoji-box">🪟</div>
+        <div class="info">
+          <div class="name">Screenshot Tool — Screen Capture</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.4</span></div>
+        </div>
+      </div>
+      <p class="desc">Ultra-simple one-click capture tool for the current visible tab with basic annotation tools. Instant, no-frills screen grab that copies directly to clipboard. Adds a tiny camera icon to the toolbar — one click, done. No permissions to "read your data" — it only captures the active tab. Perfect for developers and QA testers who want a zero-overhead snapshot tool that's always one click away.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> One-click capture of visible tab area</div>
+        <div class="feat"><div class="feat-dot"></div> Instant clipboard copy — paste directly into Slack/Jira</div>
+        <div class="feat"><div class="feat-dot"></div> Minimal permissions — privacy-respecting</div>
+      </div>
+      <div class="tags"><span class="tag">One-Click</span><span class="tag">Clipboard</span><span class="tag">Minimal</span></div>
+      <div class="card-foot">
+        <span class="users">👥 800K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/screenshot-tool-screen-ca/edlifbnjlicfpckhgjhflgkeeibhhcii" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="droplr screenshot video annotate cloud share team short link">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">💧</div>
+        <div class="info">
+          <div class="name">Droplr — Screenshots & GIFs</div>
+          <div class="meta"><span class="price paid">Paid (Trial)</span><span class="stars">⭐ 4.4</span></div>
+        </div>
+      </div>
+      <p class="desc">A professional-grade screenshot and GIF tool built for remote teams. Capture screenshots or record GIFs of any area, annotate with arrows, text, shapes, and reactions, then share via an automatically generated short link. Password-protect sensitive captures. View who opened your shared link and when. Integrates with Slack, GitHub, Jira, and Zendesk. The "view tracking" feature is unique — know when clients actually look at your screenshots.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Link tracking: see who viewed your screenshot and when</div>
+        <div class="feat"><div class="feat-dot"></div> Password-protect any screenshot or GIF</div>
+        <div class="feat"><div class="feat-dot"></div> Auto-generated short links — no manual upload needed</div>
+        <div class="feat"><div class="feat-dot"></div> Record screen as GIF — no extra software needed</div>
+      </div>
+      <div class="tags"><span class="tag">GIF</span><span class="tag">Tracking</span><span class="tag">Password</span><span class="tag">Teams</span></div>
+      <div class="card-foot">
+        <span class="users">👥 200K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/droplr-screenshots-and-vi/hkobangfhiefbfnppfpmilhfpdnnjkln" target="_blank">Install →</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ██ 2. RESPONSIVE VIEWER ██ -->
+<section class="section sec-responsive" data-cat="responsive">
+  <div class="sec-head">
+    <div class="sec-icon">📱</div>
+    <div>
+      <div class="sec-title">Responsive Design & Viewport Testing</div>
+      <div class="sec-sub">Preview, test, and debug layouts across multiple device sizes simultaneously</div>
+    </div>
+    <span class="sec-badge">7 extensions</span>
+  </div>
+  <div class="grid">
+
+    <div class="card" data-search="responsive viewer multi screen preview breakpoints devices simultaneous synchronized">
+      <div class="card-top">
+        <div class="emoji-box">📐</div>
+        <div class="info">
+          <div class="name">Responsive Viewer</div>
+          <div class="meta"><span class="price free">Free · Open Source</span><span class="stars">⭐ 4.7</span></div>
+        </div>
+      </div>
+      <p class="desc">The definitive responsive design testing extension. Opens any URL in multiple device frames side-by-side inside a single Chrome tab — see iPhone, iPad, desktop, and custom breakpoints all at once. Synchronized scrolling means clicking or scrolling in one frame mirrors all others, so you can test interactions across breakpoints without repeating actions. Open-source and privacy-first: no data collected, no account required. The first thing front-end developers and QA engineers install.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Show 2–8 device sizes simultaneously in one view</div>
+        <div class="feat"><div class="feat-dot"></div> Synchronized scrolling and clicking across all frames</div>
+        <div class="feat"><div class="feat-dot"></div> Custom breakpoints: add any width × height combination</div>
+        <div class="feat"><div class="feat-dot"></div> Presets: iPhone 14, Galaxy S23, iPad, 1080p, 4K, etc.</div>
+        <div class="feat"><div class="feat-dot"></div> Open-source: full source on GitHub, zero tracking</div>
+      </div>
+      <div class="tags"><span class="tag">Multi-Device</span><span class="tag">Sync Scroll</span><span class="tag">Open Source</span><span class="tag">Custom BP</span></div>
+      <div class="card-foot">
+        <span class="users">👥 400K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/responsive-viewer/inmopeiepgfljkpkidclfgbgbmfcennb" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="window resizer browser resize viewport dimensions preset keyboard shortcut responsive">
+      <div class="card-top">
+        <div class="emoji-box">🪟</div>
+        <div class="info">
+          <div class="name">Window Resizer</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.5</span></div>
+        </div>
+      </div>
+      <p class="desc">Instantly resize the browser window to any preset or custom resolution with one click. Pre-loaded with common device resolutions: 320px (mobile), 768px (tablet), 1024px (small desktop), 1920px (full HD). Create and save your own custom sizes. Keyboard shortcuts for rapid switching between breakpoints without touching the toolbar. Essential for QA engineers testing CSS media queries and responsive grids on real browser widths — not just DevTools simulations.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> One-click resize to any saved preset</div>
+        <div class="feat"><div class="feat-dot"></div> Keyboard shortcut cycling through preset sizes</div>
+        <div class="feat"><div class="feat-dot"></div> Custom resolution saves with labels (e.g., "Client Laptop")</div>
+        <div class="feat"><div class="feat-dot"></div> Shows current window dimensions in the toolbar icon</div>
+      </div>
+      <div class="tags"><span class="tag">Resize</span><span class="tag">Viewport</span><span class="tag">Shortcuts</span><span class="tag">QA</span></div>
+      <div class="card-foot">
+        <span class="users">👥 600K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/window-resizer/kkelicaakdanhinjdeakmmilcgefonfh" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="hoverify responsive inspector css hover animations media queries debug">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">🎯</div>
+        <div class="info">
+          <div class="name">Hoverify</div>
+          <div class="meta"><span class="price paid">Paid (Free Trial)</span><span class="stars">⭐ 4.8</span></div>
+        </div>
+      </div>
+      <p class="desc">The most powerful all-in-one responsive testing tool available. Combines a multi-device preview panel, real-time CSS inspector, animation viewer, color picker, and assets extractor in one sleek panel. Hover over any element to inspect its CSS, media queries, and computed styles in real-time — no DevTools needed. Mirrored interactions sync clicks and scrolls across all device previews. Custom device profiles for precise testing requirements. Used by agencies building pixel-perfect responsive sites.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Real-time CSS inspector: hover any element to see all styles</div>
+        <div class="feat"><div class="feat-dot"></div> Media query viewer: see which breakpoint is active live</div>
+        <div class="feat"><div class="feat-dot"></div> Animation inspector: debug CSS transitions and keyframes</div>
+        <div class="feat"><div class="feat-dot"></div> Assets extractor: download all images, fonts, SVGs from a page</div>
+        <div class="feat"><div class="feat-dot"></div> Mirrored interactions across all device preview panes</div>
+      </div>
+      <div class="tags"><span class="tag">Inspector</span><span class="tag">Animations</span><span class="tag">Assets</span><span class="tag">Media Queries</span></div>
+      <div class="card-foot">
+        <span class="users">👥 40K+ users</span>
+        <a class="btn" href="https://tryhoverify.com/" target="_blank">Website →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="pixefy responsive check breakpoint diff tool mockup annotations multiple devices">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">🎨</div>
+        <div class="info">
+          <div class="name">Pixefy</div>
+          <div class="meta"><span class="price freemium">Freemium</span><span class="stars">⭐ 4.7</span></div>
+        </div>
+      </div>
+      <p class="desc">A newer, more feature-rich responsive tester with unique capabilities: a Breakpoint Diff Tool that highlights exactly what CSS changes between breakpoints, a resize ruler for precise pixel measurements, performance insights per viewport, and a console monitor. Save your entire workspace — pane layout, zoom, CSS tweaks, annotations — and reload it later in Chrome or Firefox. The breakpoint diff feature alone saves hours of manual comparison debugging.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Breakpoint Diff Tool: visually see CSS changes between sizes</div>
+        <div class="feat"><div class="feat-dot"></div> Resize ruler: measure any element in pixels directly on screen</div>
+        <div class="feat"><div class="feat-dot"></div> Workspace save: store pane setup and reload anytime</div>
+        <div class="feat"><div class="feat-dot"></div> Console monitoring: watch for JS errors per viewport</div>
+        <div class="feat"><div class="feat-dot"></div> Works in Chrome and Firefox</div>
+      </div>
+      <div class="tags"><span class="tag">Diff Tool</span><span class="tag">Ruler</span><span class="tag">Workspace</span><span class="tag">Console</span></div>
+      <div class="card-foot">
+        <span class="users">👥 30K+ users</span>
+        <a class="btn" href="https://www.pixefy.io/" target="_blank">Website →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="viewport resizer device resolution test custom save instantly preview">
+      <div class="card-top">
+        <div class="emoji-box">📏</div>
+        <div class="info">
+          <div class="name">Viewport Resizer</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.4</span></div>
+        </div>
+      </div>
+      <p class="desc">Quick viewport resizing with a floating toolbar that appears on the page. Includes a horizontal ruler overlay to verify element widths. Preset buttons for common breakpoints plus a manual input for exact pixel sizes. Saves frequently used viewports for fast recall. Particularly useful when working with flexible CSS Grid and Flexbox layouts where you need rapid iteration between many custom sizes without leaving the page.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Floating toolbar stays on screen while you navigate</div>
+        <div class="feat"><div class="feat-dot"></div> Horizontal ruler overlay for precise visual measurement</div>
+        <div class="feat"><div class="feat-dot"></div> Saves custom viewport presets with one click</div>
+      </div>
+      <div class="tags"><span class="tag">Ruler</span><span class="tag">Floating</span><span class="tag">Fast</span></div>
+      <div class="card-foot">
+        <span class="users">👥 200K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/viewport-resizer-%E2%80%93-respon/kapnjjcfcncngkadhpmijlkblpibdcgm" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="mobile simulator iphone android emulate touch gesture swipe test">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">📲</div>
+        <div class="info">
+          <div class="name">Mobile Simulator</div>
+          <div class="meta"><span class="price freemium">Freemium</span><span class="stars">⭐ 4.3</span></div>
+        </div>
+      </div>
+      <p class="desc">Simulates 50+ real mobile and tablet devices inside Chrome — including touch gestures, swipe events, and device-specific user agents. Goes beyond simple viewport resizing by emulating actual touch events so you can test swipe carousels, pinch-to-zoom, and tap behaviors that don't work with a mouse cursor. Displays a realistic phone/tablet frame around your site. Great for testing mobile menus, touch sliders, and mobile-first layouts.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> 50+ device frames: iPhone 15, Galaxy S24, iPad Pro, etc.</div>
+        <div class="feat"><div class="feat-dot"></div> Simulates real touch events: swipe, pinch, tap</div>
+        <div class="feat"><div class="feat-dot"></div> Device-specific user agent injection</div>
+        <div class="feat"><div class="feat-dot"></div> Test carousels, swipe menus, and touch-only interactions</div>
+      </div>
+      <div class="tags"><span class="tag">Touch Gestures</span><span class="tag">50+ Devices</span><span class="tag">User Agent</span></div>
+      <div class="card-foot">
+        <span class="users">👥 300K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/mobile-simulator-responsi/ckejmhbmlajgoklhgbapkiccekfoccmk" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="responsive website testing toolkit multi device preview alternative">
+      <div class="card-top">
+        <div class="emoji-box">🧪</div>
+        <div class="info">
+          <div class="name">Responsive Website Testing Toolkit</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.3</span></div>
+        </div>
+      </div>
+      <p class="desc">A solid alternative to Responsive Viewer for multi-device simultaneous preview. Displays your site in phone, tablet, and desktop panes side-by-side and catches responsive layout issues in real-time. No installation of a separate server or localhost tunneling required — works on any live URL, staging, or local dev environment. Lighter weight than Hoverify, making it a good choice for developers who just want a clean multi-device panel without extra features.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Three-pane view: phone, tablet, desktop simultaneously</div>
+        <div class="feat"><div class="feat-dot"></div> Works on live URLs and localhost</div>
+        <div class="feat"><div class="feat-dot"></div> Lightweight — minimal memory overhead</div>
+      </div>
+      <div class="tags"><span class="tag">Multi-Pane</span><span class="tag">Localhost</span><span class="tag">Lightweight</span></div>
+      <div class="card-foot">
+        <span class="users">👥 80K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/responsive-website-testin/objclahbaimpcklndocoleaapkfkfpgn" target="_blank">Install →</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ██ 3. WEB SCRAPING ██ -->
+<section class="section sec-scraping" data-cat="scraping">
+  <div class="sec-head">
+    <div class="sec-icon">🕷️</div>
+    <div>
+      <div class="sec-title">Web Scraping & Data Extraction</div>
+      <div class="sec-sub">Extract structured data from any website — no coding required for most tools</div>
+    </div>
+    <span class="sec-badge">8 extensions</span>
+  </div>
+  <div class="grid">
+
+    <div class="card" data-search="web scraper io visual point click pagination csv json excel ecommerce">
+      <div class="card-top">
+        <div class="emoji-box">🕸️</div>
+        <div class="info">
+          <div class="name">Web Scraper.io</div>
+          <div class="meta"><span class="price freemium">Freemium</span><span class="stars">⭐ 4.5</span></div>
+        </div>
+      </div>
+      <p class="desc">The most popular no-code web scraper for Chrome with a massive user community and tutorial library. Build visual scraping sitemaps by pointing and clicking on the elements you want to extract — no XPath or CSS selectors needed. Handles pagination automatically. Supports nested data structures, link following, and lazy-loaded content. Exports to CSV, XLSX, and JSON. Cloud plan enables scraping without keeping Chrome open. Ideal for e-commerce product data, job listings, and real estate.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Visual sitemap builder — click elements to create selectors</div>
+        <div class="feat"><div class="feat-dot"></div> Auto-pagination: scrapes "next page" automatically</div>
+        <div class="feat"><div class="feat-dot"></div> Nested data: follow links and scrape sub-pages</div>
+        <div class="feat"><div class="feat-dot"></div> Export: CSV, XLSX, JSON — or pipe to Google Sheets</div>
+      </div>
+      <div class="tags"><span class="tag">No-Code</span><span class="tag">Pagination</span><span class="tag">CSV</span><span class="tag">E-Commerce</span></div>
+      <div class="card-foot">
+        <span class="users">👥 800K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/web-scraper-free-web-scra/jnhgnonkiiqhkflbeopgeckokaecnghd" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="instant data scraper AI auto detect tables lists export google sheets no code">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">⚡</div>
+        <div class="info">
+          <div class="name">Instant Data Scraper</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.7</span></div>
+        </div>
+      </div>
+      <p class="desc">The fastest zero-setup scraper available. Open it on any page and AI automatically detects tables, lists, and structured data — no configuration needed. Hit "Crawl next page" and it finds and follows pagination automatically. Exports directly to CSV or Excel with one click. Perfect for quick one-off scraping jobs: Amazon product listings, LinkedIn profiles, Google Maps results, news articles. Completely free with no account or subscription required — just install and extract.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> AI auto-detection: finds data tables/lists without any setup</div>
+        <div class="feat"><div class="feat-dot"></div> Auto-pagination: click once to crawl all pages</div>
+        <div class="feat"><div class="feat-dot"></div> One-click export to CSV or Excel</div>
+        <div class="feat"><div class="feat-dot"></div> 100% free, no account needed, no limits</div>
+      </div>
+      <div class="tags"><span class="tag">AI Auto-Detect</span><span class="tag">Zero Setup</span><span class="tag">Free</span><span class="tag">Excel</span></div>
+      <div class="card-foot">
+        <span class="users">👥 400K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/instant-data-scraper/ofaokhiedipichpaobibbnahnkdoiiah" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="data miner 50000 recipes custom css selector google sheets excel batch">
+      <div class="card-top">
+        <div class="emoji-box">⛏️</div>
+        <div class="info">
+          <div class="name">Data Miner</div>
+          <div class="meta"><span class="price freemium">Freemium</span><span class="stars">⭐ 4.4</span></div>
+        </div>
+      </div>
+      <p class="desc">Power-user scraper with 50,000+ pre-built public scraping "recipes" for popular websites — no building required, just apply the right recipe. When no recipe exists, the visual point-and-click builder lets you create one using CSS selectors or XPath. Supports auto-pagination and batch scraping across many URLs. Exports directly to Google Sheets or Excel in real-time. Best for professionals who want control and reusable scraping configurations across their team.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> 50,000+ community recipes — scrape LinkedIn, Amazon, etc. instantly</div>
+        <div class="feat"><div class="feat-dot"></div> CSS selector + XPath builder for custom scrapes</div>
+        <div class="feat"><div class="feat-dot"></div> Real-time export to Google Sheets as data arrives</div>
+        <div class="feat"><div class="feat-dot"></div> Share recipes with your team</div>
+      </div>
+      <div class="tags"><span class="tag">50K Recipes</span><span class="tag">Google Sheets</span><span class="tag">XPath</span><span class="tag">Team</span></div>
+      <div class="card-foot">
+        <span class="users">👥 300K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/data-miner-web-scraper/heofobgkgcnlpbdgclgmkhbjifooejio" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="thunderbit AI scraper two-click natural language sub-pages google sheets airtable">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">⚡</div>
+        <div class="info">
+          <div class="name">Thunderbit — AI Web Scraper</div>
+          <div class="meta"><span class="price freemium">Freemium</span><span class="stars">⭐ 4.8</span></div>
+        </div>
+      </div>
+      <p class="desc">The most modern AI-powered scraper — describe what you want in plain English and Thunderbit extracts it. Two-click workflow: open the extension, tell it what fields to extract (e.g., "company name, email, location"), and it scrapes the page. Reads PDFs, images, and sub-pages automatically. Supports scraping from files on disk (not just web pages). Exports to Google Sheets, Airtable, Notion, HubSpot, Slack. Rated highest among newer AI scrapers for ease and accuracy.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Natural language instructions — no selectors or setup</div>
+        <div class="feat"><div class="feat-dot"></div> Sub-page scraping: follows links and extracts nested data</div>
+        <div class="feat"><div class="feat-dot"></div> Reads PDFs and images, not just HTML</div>
+        <div class="feat"><div class="feat-dot"></div> Export to Sheets, Airtable, Notion, HubSpot in one click</div>
+      </div>
+      <div class="tags"><span class="tag">AI Natural Lang</span><span class="tag">PDF</span><span class="tag">Airtable</span><span class="tag">Notion</span></div>
+      <div class="card-foot">
+        <span class="users">👥 50K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/thunderbit-ai-web-scraper/cdholbbehbmcaieoidfjlokodnfkeoig" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="browse AI monitor robot training workflow automate price change alert">
+      <div class="card-top">
+        <div class="emoji-box">🤖</div>
+        <div class="info">
+          <div class="name">Browse AI — Web Robot Trainer</div>
+          <div class="meta"><span class="price freemium">Freemium</span><span class="stars">⭐ 4.6</span></div>
+        </div>
+      </div>
+      <p class="desc">Train AI robots to monitor and scrape websites on a schedule — without writing code. Click through a website once to "teach" the robot, and it repeats that workflow automatically on a timer. Monitors price changes, new product listings, competitor updates, and job postings. Sends alerts via email or Slack when data changes. Integrates with Zapier, Make, and Airtable for workflow automation. Ideal for ongoing monitoring tasks rather than one-time scrapes.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Scheduled robots: run scrapes daily, hourly, or weekly</div>
+        <div class="feat"><div class="feat-dot"></div> Change monitoring: alert when prices, content, or data changes</div>
+        <div class="feat"><div class="feat-dot"></div> Zapier/Make integration for full workflow automation</div>
+        <div class="feat"><div class="feat-dot"></div> Handles login-required pages (train it once, runs forever)</div>
+      </div>
+      <div class="tags"><span class="tag">Scheduled</span><span class="tag">Monitor</span><span class="tag">Zapier</span><span class="tag">Alerts</span></div>
+      <div class="card-foot">
+        <span class="users">👥 100K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/browse-ai-web-robots-and/gdnbplfgpehklheaeonjifmnnbplgaem" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="octoparse visual scraper desktop app cloud complex javascript dynamic">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">🐙</div>
+        <div class="info">
+          <div class="name">Octoparse — Visual Scraper</div>
+          <div class="meta"><span class="price freemium">Freemium</span><span class="stars">⭐ 4.5</span></div>
+        </div>
+      </div>
+      <p class="desc">Enterprise-grade visual scraper with both a Chrome extension and desktop application. Handles complex JavaScript-heavy pages, infinite scrolling, login forms, CAPTCHA bypass (cloud), dropdown selections, and multi-step interactions. Task templates for popular sites (Amazon, Yelp, LinkedIn). Cloud extraction runs 24/7 without your machine. Advanced users can use XPath/CSS selectors; beginners use the point-and-click builder. Exports to Excel, CSV, JSON, Google Sheets, and databases.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Handles login walls, CAPTCHAs (cloud), and dropdowns</div>
+        <div class="feat"><div class="feat-dot"></div> Task templates for Amazon, LinkedIn, Yelp, etc.</div>
+        <div class="feat"><div class="feat-dot"></div> Cloud mode: runs 24/7 without keeping your PC on</div>
+        <div class="feat"><div class="feat-dot"></div> Export to CSV, Excel, JSON, Google Sheets, MySQL</div>
+      </div>
+      <div class="tags"><span class="tag">Enterprise</span><span class="tag">Cloud Run</span><span class="tag">Login Pages</span><span class="tag">Database</span></div>
+      <div class="card-foot">
+        <span class="users">👥 200K+ users</span>
+        <a class="btn" href="https://www.octoparse.com/download" target="_blank">Website →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="email extractor lead scrape email addresses phone numbers contact hunter">
+      <div class="card-top">
+        <div class="emoji-box">📧</div>
+        <div class="info">
+          <div class="name">Email Extractor</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.3</span></div>
+        </div>
+      </div>
+      <p class="desc">Scans any webpage and extracts all visible email addresses, phone numbers, and social media links instantly. Copies them in bulk or exports as a CSV. Scans entire websites by following links (configurable depth). Great for sales teams doing outreach, recruiters sourcing candidates, or marketers building contact lists from public directories and websites.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Extracts emails, phones, and social links from any page</div>
+        <div class="feat"><div class="feat-dot"></div> Bulk copy or export as CSV</div>
+        <div class="feat"><div class="feat-dot"></div> Multi-page crawl with configurable depth</div>
+      </div>
+      <div class="tags"><span class="tag">Email</span><span class="tag">Leads</span><span class="tag">CSV</span><span class="tag">Sales</span></div>
+      <div class="card-foot">
+        <span class="users">👥 400K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/email-extractor/jdianbbpnakhcmfkcckaboohfgnngfcc" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="link grabber url extractor all links page download list href">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">🔗</div>
+        <div class="info">
+          <div class="name">Link Gopher — URL Extractor</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.4</span></div>
+        </div>
+      </div>
+      <p class="desc">Extracts every single URL from a webpage — internal links, external links, anchor links, mailto links, image URLs, script URLs — in one click. Displays them in a sortable, filterable list. Export as a plain text list or copy to clipboard. Invaluable for SEO link audits, developer mapping of site structure, QA testing all navigation paths, and researchers needing to process page links programmatically.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Extracts all URL types: href, src, data, mailto</div>
+        <div class="feat"><div class="feat-dot"></div> Filter by domain, protocol, or keyword</div>
+        <div class="feat"><div class="feat-dot"></div> Export as plain text list for further processing</div>
+        <div class="feat"><div class="feat-dot"></div> Deduplicates URLs automatically</div>
+      </div>
+      <div class="tags"><span class="tag">URLs</span><span class="tag">Links</span><span class="tag">Audit</span><span class="tag">Export</span></div>
+      <div class="card-foot">
+        <span class="users">👥 100K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/link-gopher/bpjdkodgnbfalgghnbeggfbfjpcfamkf" target="_blank">Install →</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ██ 4. PAGE COUNTERS ██ -->
+<section class="section sec-counter" data-cat="counter">
+  <div class="sec-head">
+    <div class="sec-icon">🔢</div>
+    <div>
+      <div class="sec-title">Page & Content Counters</div>
+      <div class="sec-sub">Count words, characters, elements, load times, and page metrics from the browser</div>
+    </div>
+    <span class="sec-badge">6 extensions</span>
+  </div>
+  <div class="grid">
+
+    <div class="card" data-search="word counter character count selected text page real-time SEO writing">
+      <div class="card-top">
+        <div class="emoji-box">📊</div>
+        <div class="info">
+          <div class="name">Word Counter — Live Count</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.6</span></div>
+        </div>
+      </div>
+      <p class="desc">Counts words and characters in real-time for any selected text on any webpage. Works in text fields, articles, emails, CMS editors, social media posts — anywhere. Highlights your selection and immediately shows word count, character count (with and without spaces), sentence count, and reading time estimate. Essential for content writers checking SEO word counts, social media managers respecting character limits, and developers verifying form field lengths.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Instant count: words, characters (±spaces), sentences</div>
+        <div class="feat"><div class="feat-dot"></div> Reading time estimate for the selected text</div>
+        <div class="feat"><div class="feat-dot"></div> Works in any text field or article on any site</div>
+        <div class="feat"><div class="feat-dot"></div> No account — privacy-first, zero data collection</div>
+      </div>
+      <div class="tags"><span class="tag">Words</span><span class="tag">Characters</span><span class="tag">SEO</span><span class="tag">Real-Time</span></div>
+      <div class="card-foot">
+        <span class="users">👥 500K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/word-counter/dcdjbggikbffllfldmdijljoljjbjomh" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="webpage word counter whole page full text content length analysis seo thin content">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">📋</div>
+        <div class="info">
+          <div class="name">Webpage Word Counter</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.5</span></div>
+        </div>
+      </div>
+      <p class="desc">Counts the total word count of an entire webpage — not just selected text. Click the extension on any URL and get the full word count, character count, paragraph count, sentence count, and text-to-HTML ratio. The text-to-code ratio is critical for SEO — Google favors pages with high content density. Instantly identify thin content pages (under 300 words) that may be hurting your search rankings. Invaluable for content audits and competitive research.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Full page word count — analyzes all visible text</div>
+        <div class="feat"><div class="feat-dot"></div> Text-to-HTML ratio: spot thin or code-heavy pages</div>
+        <div class="feat"><div class="feat-dot"></div> Paragraph and sentence count breakdown</div>
+        <div class="feat"><div class="feat-dot"></div> Compare competitor page lengths with one click</div>
+      </div>
+      <div class="tags"><span class="tag">Full Page</span><span class="tag">Text Ratio</span><span class="tag">Content Audit</span><span class="tag">SEO</span></div>
+      <div class="card-foot">
+        <span class="users">👥 100K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/webpage-word-counter/hjncbnemkcdjfobfcdlbhkeahldjobhm" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="page load time timer performance speed monitor measure request network">
+      <div class="card-top">
+        <div class="emoji-box">⏱️</div>
+        <div class="info">
+          <div class="name">Page Load Time</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.4</span></div>
+        </div>
+      </div>
+      <p class="desc">Displays the total page load time in the Chrome toolbar badge for every page you visit — always visible, zero clicks needed. Shows DNS time, connection time, request/response time, and DOM load time breakdown. Helps developers instantly spot slow pages during testing, compare before/after performance optimizations, and communicate load issues to clients. Works as a persistent background monitor for every navigation.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Toolbar badge shows load time on every page visit</div>
+        <div class="feat"><div class="feat-dot"></div> Breakdown: DNS, TCP, request, response, DOM, load</div>
+        <div class="feat"><div class="feat-dot"></div> Compare before/after optimization work instantly</div>
+        <div class="feat"><div class="feat-dot"></div> Zero configuration — active from the moment you install</div>
+      </div>
+      <div class="tags"><span class="tag">Performance</span><span class="tag">Load Time</span><span class="tag">DNS</span><span class="tag">Monitor</span></div>
+      <div class="card-foot">
+        <span class="users">👥 700K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/page-load-time/fploionmjgeclbkemipmkogoaohcdbig" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="element counter count elements DOM nodes number html elements divs spans table rows">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">🔢</div>
+        <div class="info">
+          <div class="name">DOM Counter / Element Counter</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.3</span></div>
+        </div>
+      </div>
+      <p class="desc">Counts the total number of DOM elements on any page — divs, spans, images, scripts, links, form inputs — broken down by tag type. Also reports total DOM node count and nesting depth. Excessively large DOMs (5,000+ nodes) significantly hurt rendering performance and Core Web Vitals. This extension helps developers diagnose over-engineered layouts, detect infinite scroll bugs that keep adding nodes, and optimize DOM complexity for performance.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Total DOM node count with breakdown by tag type</div>
+        <div class="feat"><div class="feat-dot"></div> Nesting depth analysis: find deeply nested structures</div>
+        <div class="feat"><div class="feat-dot"></div> Identify DOM bloat causing CWV performance issues</div>
+        <div class="feat"><div class="feat-dot"></div> Monitor DOM growth during infinite scroll</div>
+      </div>
+      <div class="tags"><span class="tag">DOM</span><span class="tag">Elements</span><span class="tag">Performance</span><span class="tag">CWV</span></div>
+      <div class="card-foot">
+        <span class="users">👥 30K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/dom-element-counter/bhpjhmhgpnknpadlcnjhlaadmlhchbhf" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="sitechecker word count text length content density seo page review character">
+      <div class="card-top">
+        <div class="emoji-box">🔍</div>
+        <div class="info">
+          <div class="name">Sitechecker — Page Text Counter</div>
+          <div class="meta"><span class="price freemium">Freemium</span><span class="stars">⭐ 4.6</span></div>
+        </div>
+      </div>
+      <p class="desc">Part of the Sitechecker SEO suite, this extension shows text metrics right in the browser toolbar — word count, character count, text-to-code ratio — for any page you visit. Open it on any URL to see key content length metrics without running a full audit. Also pulls GSC and GA4 performance data directly in the extension panel, so you can see actual search traffic alongside content length. The GSC integration makes it uniquely powerful for content strategy decisions.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Word count, character count, and text-to-code ratio</div>
+        <div class="feat"><div class="feat-dot"></div> Google Search Console data shown in extension panel</div>
+        <div class="feat"><div class="feat-dot"></div> GA4 performance overlay while browsing</div>
+        <div class="feat"><div class="feat-dot"></div> Technical SEO issues flagged inline</div>
+      </div>
+      <div class="tags"><span class="tag">GSC</span><span class="tag">GA4</span><span class="tag">Text Metrics</span><span class="tag">Content</span></div>
+      <div class="card-foot">
+        <span class="users">👥 80K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/site-checker-seo-extensio/hchmlgejphpooeplhajlhngfhiigjabg" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="request counter http requests monitor network tab requests size page weight">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">📡</div>
+        <div class="info">
+          <div class="name">Network Request Counter</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.3</span></div>
+        </div>
+      </div>
+      <p class="desc">Displays the total number of HTTP requests made by a page directly in the toolbar badge. Monitors all requests — HTML, CSS, JS, images, fonts, API calls, third-party scripts — and shows the running count as the page loads. High request counts (100+) are a major performance red flag. Helps developers quickly identify pages bloated with third-party scripts, excessive fonts, or un-optimized asset loading without opening the Network tab in DevTools.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Request count shown live in the toolbar badge</div>
+        <div class="feat"><div class="feat-dot"></div> Breakdown by request type: HTML, JS, CSS, images, API</div>
+        <div class="feat"><div class="feat-dot"></div> Instant identification of over-loaded pages</div>
+        <div class="feat"><div class="feat-dot"></div> Zero DevTools required — always-on monitoring</div>
+      </div>
+      <div class="tags"><span class="tag">HTTP</span><span class="tag">Requests</span><span class="tag">Performance</span><span class="tag">Network</span></div>
+      <div class="card-foot">
+        <span class="users">👥 50K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/network-request-counter/dljmjhblmikfcnpkcegjbbphjoiaiefm" target="_blank">Install →</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ██ 5. SEO ██ -->
+<section class="section sec-seo" data-cat="seo">
+  <div class="sec-head">
+    <div class="sec-icon">🚀</div>
+    <div>
+      <div class="sec-title">SEO Analysis & Keyword Research</div>
+      <div class="sec-sub">On-page audits, keyword data, backlinks, SERP analysis, and technical SEO — right in the browser</div>
+    </div>
+    <span class="sec-badge">12 extensions</span>
+  </div>
+  <div class="grid">
+
+    <div class="card" data-search="ahrefs seo toolbar on-page audit backlinks broken links redirects domain rating">
+      <div class="card-top">
+        <div class="emoji-box">📈</div>
+        <div class="info">
+          <div class="name">Ahrefs SEO Toolbar</div>
+          <div class="meta"><span class="price freemium">Freemium</span><span class="stars">⭐ 4.7</span></div>
+        </div>
+      </div>
+      <p class="desc">The most powerful free SEO toolbar available. Provides instant on-page SEO reports: title tag, meta description, H1–H6 structure, canonical tag, noindex/nofollow status, and page speed metrics. Acts as a built-in broken link checker — highlights all outbound links and flags which are followed vs. nofollow. The redirect tracer shows the full redirect chain for any URL. Ahrefs subscribers unlock Domain Rating, Page Rating, backlink count, and organic keyword data. The free version alone covers 80% of daily SEO audit needs.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> On-page report: title, meta, headings, canonicals, noindex</div>
+        <div class="feat"><div class="feat-dot"></div> Built-in broken link checker — highlights all outlinks</div>
+        <div class="feat"><div class="feat-dot"></div> Redirect tracer: see every hop in a redirect chain</div>
+        <div class="feat"><div class="feat-dot"></div> DR, PR, backlinks (Ahrefs subscribers)</div>
+        <div class="feat"><div class="feat-dot"></div> AI keyword trend predictions (2026 update)</div>
+      </div>
+      <div class="tags"><span class="tag">On-Page</span><span class="tag">Backlinks</span><span class="tag">Redirects</span><span class="tag">Broken Links</span></div>
+      <div class="card-foot">
+        <span class="users">👥 500K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/ahrefs-seo-toolbar/hgmojcdbjhhalbgfangklpfeomjmjbhd" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="seoquake semrush on-page audit SERP overlay keyword density domain authority backlinks">
+      <div class="card-top">
+        <div class="emoji-box">🔬</div>
+        <div class="info">
+          <div class="name">SEOquake (by SEMrush)</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.5</span></div>
+        </div>
+      </div>
+      <p class="desc">A complete SEO dashboard inside Chrome, built by SEMrush. Shows a SERP overlay for every Google result — domain authority, backlink count, search traffic, and keyword difficulty displayed directly under each result so you can assess competition without leaving the search page. On any website, the on-page audit checks title, meta, heading structure, keyword density, internal/external link counts, and page speed. Export SERP results to CSV. Connect your SEMrush account for deeper analytics.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> SERP overlay: SEO metrics shown under every Google result</div>
+        <div class="feat"><div class="feat-dot"></div> On-page audit: title, meta, keywords, density, links</div>
+        <div class="feat"><div class="feat-dot"></div> Export SERP data to CSV for competitive analysis</div>
+        <div class="feat"><div class="feat-dot"></div> Keyword density checker with stop-word filtering</div>
+      </div>
+      <div class="tags"><span class="tag">SERP Overlay</span><span class="tag">On-Page</span><span class="tag">CSV Export</span><span class="tag">SEMrush</span></div>
+      <div class="card-foot">
+        <span class="users">👥 1M+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/seoquake/akdgnmcogleenhbclghghlkkdndkjdjc" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="mozbar domain authority page authority spam score backlinks follow nofollow moz">
+      <div class="card-top">
+        <div class="emoji-box">🟦</div>
+        <div class="info">
+          <div class="name">MozBar</div>
+          <div class="meta"><span class="price freemium">Freemium</span><span class="stars">⭐ 4.4</span></div>
+        </div>
+      </div>
+      <p class="desc">Moz's official browser extension that overlays Domain Authority (DA), Page Authority (PA), and Spam Score on every website you visit. Highlights followed vs. nofollow links, identifies internal vs. external links, and shows the full on-page SEO snapshot. The SERP overlay mode adds DA/PA scores directly in Google search results for rapid competitive assessment. Instant backlink quality judgments without leaving the browser — invaluable for link building prospecting and guest post evaluation.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Domain Authority and Page Authority on every site visited</div>
+        <div class="feat"><div class="feat-dot"></div> Spam Score: identify potentially toxic link sources</div>
+        <div class="feat"><div class="feat-dot"></div> SERP DA/PA overlay — scores shown under Google results</div>
+        <div class="feat"><div class="feat-dot"></div> Link highlighter: followed (green), nofollow (orange), external (blue)</div>
+      </div>
+      <div class="tags"><span class="tag">DA/PA</span><span class="tag">Spam Score</span><span class="tag">Link Audit</span><span class="tag">SERP</span></div>
+      <div class="card-foot">
+        <span class="users">👥 700K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/mozbar/eakacpaijcpapndcfffdgphdiccmpknp" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="keywords everywhere search volume CPC competition keyword data google youtube amazon">
+      <div class="card-top">
+        <div class="emoji-box">🔑</div>
+        <div class="info">
+          <div class="name">Keywords Everywhere</div>
+          <div class="meta"><span class="price paid">Paid ($10/yr Credits)</span><span class="stars">⭐ 4.6</span></div>
+        </div>
+      </div>
+      <p class="desc">Shows monthly search volume, cost-per-click (CPC), and competition data for every keyword you search on Google, YouTube, Amazon, Etsy, eBay, and 15+ other platforms — without switching tabs. The related keywords panel and "People Also Search For" sections generate hundreds of content ideas per session. Trend graphs show keyword demand over time. At just $10 for 100,000 credits, it's the most cost-effective keyword research tool in any marketer's toolkit.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Shows volume, CPC, competition on Google, YouTube, Amazon</div>
+        <div class="feat"><div class="feat-dot"></div> Related keywords panel: bulk keyword ideas with metrics</div>
+        <div class="feat"><div class="feat-dot"></div> Trend graphs: see demand over 12 months</div>
+        <div class="feat"><div class="feat-dot"></div> $10 for 100K credits — most affordable keyword tool</div>
+      </div>
+      <div class="tags"><span class="tag">Volume</span><span class="tag">CPC</span><span class="tag">YouTube</span><span class="tag">Amazon</span></div>
+      <div class="card-foot">
+        <span class="users">👥 1M+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/keywords-everywhere-keywo/hbapdpeemoojbophdfndmlgdhppljgmp" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="redirect path HTTP status codes 301 302 404 500 redirect chain technical SEO">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">↩️</div>
+        <div class="info">
+          <div class="name">Redirect Path</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.6</span></div>
+        </div>
+      </div>
+      <p class="desc">The most underrated technical SEO tool. Automatically detects and displays the full HTTP redirect chain for every URL you visit — showing every hop from the original URL to the final destination with its status code. Flags 301s, 302s, 404s, 500s, meta refreshes, and JavaScript redirects in a clean visual chain. Redirect chains dilute link equity and slow page loads. This extension catches them instantly as you browse, no crawl software needed. 100% free, no account required.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Visual redirect chain: every hop shown with status code</div>
+        <div class="feat"><div class="feat-dot"></div> Detects meta refresh and JavaScript redirects</div>
+        <div class="feat"><div class="feat-dot"></div> Color-coded: green (200), orange (3xx), red (4xx/5xx)</div>
+        <div class="feat"><div class="feat-dot"></div> Shows server headers, X-Robots-Tag, and canonical info</div>
+      </div>
+      <div class="tags"><span class="tag">Redirects</span><span class="tag">Status Codes</span><span class="tag">Technical SEO</span><span class="tag">Free</span></div>
+      <div class="card-foot">
+        <span class="users">👥 300K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/redirect-path/aomidfkchockcldhbkggjokdkkebmdll" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="SEO meta in 1 click title meta description headings images alt text audit one click">
+      <div class="card-top">
+        <div class="emoji-box">🏷️</div>
+        <div class="info">
+          <div class="name">SEO META in 1 CLICK</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.6</span></div>
+        </div>
+      </div>
+      <p class="desc">Instant on-page SEO snapshot with one click: title tag (length), meta description (length), all heading tags (H1–H6 hierarchy), image alt text audit, canonical tag, robots directives, social meta tags (OG/Twitter), and page statistics. Displays everything in a clean organized panel. Highlights missing or duplicate meta tags in red. Also checks PageSpeed via Google Insights integration. The fastest way to audit a competitor's on-page SEO or verify your own pages after publishing.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Title, description, all headings in one organized view</div>
+        <div class="feat"><div class="feat-dot"></div> Image alt audit: lists all images with missing alt text</div>
+        <div class="feat"><div class="feat-dot"></div> OG and Twitter card meta tag checker</div>
+        <div class="feat"><div class="feat-dot"></div> PageSpeed integration via Google Insights</div>
+      </div>
+      <div class="tags"><span class="tag">On-Page</span><span class="tag">Alt Text</span><span class="tag">OG Tags</span><span class="tag">One Click</span></div>
+      <div class="card-foot">
+        <span class="users">👥 400K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/seo-meta-in-1-click/bjogjfinolnhfhkbipphpdlldadpnmhc" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="keyword surfer search volume SERP content editor related free google inline">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">🏄</div>
+        <div class="info">
+          <div class="name">Keyword Surfer</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.5</span></div>
+        </div>
+      </div>
+      <p class="desc">Shows search volume and related keyword ideas directly inside Google search results — completely free, no credits or subscriptions. For every query you type in Google, a sidebar appears with 10+ related keyword suggestions, all with their monthly search volumes. Also shows estimated traffic and word count for the top-ranking pages, helping you understand content depth requirements. The "Content Editor" shortcut lets you add keywords directly to a Surfer SEO outline. Best free keyword research sidekick available.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Search volume shown for every Google query, free forever</div>
+        <div class="feat"><div class="feat-dot"></div> Related keywords sidebar with volumes — 10+ ideas per search</div>
+        <div class="feat"><div class="feat-dot"></div> Top-result traffic + word count estimates</div>
+        <div class="feat"><div class="feat-dot"></div> Add keywords to Surfer Content Editor directly</div>
+      </div>
+      <div class="tags"><span class="tag">Free</span><span class="tag">Volume</span><span class="tag">Related KW</span><span class="tag">SERP</span></div>
+      <div class="card-foot">
+        <span class="users">👥 200K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/keyword-surfer/bafijghppfhdpldihckdcadbdonklnhc" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="similarweb traffic analytics competitive research monthly visits bounce rate traffic sources">
+      <div class="card-top">
+        <div class="emoji-box">📊</div>
+        <div class="info">
+          <div class="name">SimilarWeb — Website Traffic</div>
+          <div class="meta"><span class="price freemium">Freemium</span><span class="stars">⭐ 4.5</span></div>
+        </div>
+      </div>
+      <p class="desc">Reveals traffic analytics for any website you visit: monthly visits, bounce rate, pages/visit, average session duration, traffic sources (direct, organic, referral, social, paid), top referring domains, and geographic breakdown. Click the toolbar icon on any competitor's site to see their traffic profile instantly. Invaluable for competitive research, client pitches, prospecting, and SEO strategy decisions. Free tier shows limited data; enough for most competitive research needs.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Monthly traffic, bounce rate, session duration for any site</div>
+        <div class="feat"><div class="feat-dot"></div> Traffic source breakdown: organic, paid, social, referral</div>
+        <div class="feat"><div class="feat-dot"></div> Top referring domains and destination sites</div>
+        <div class="feat"><div class="feat-dot"></div> Geographic traffic distribution by country</div>
+      </div>
+      <div class="tags"><span class="tag">Traffic</span><span class="tag">Competitor</span><span class="tag">Sources</span><span class="tag">Geo</span></div>
+      <div class="card-foot">
+        <span class="users">👥 3M+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/similarweb-traffic-rank-w/hoklmmgfnpapgjgcpechhaamimifchmp" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="detailed SEO extension on-page structure headings links canonicals schema structured data robots">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">🗂️</div>
+        <div class="info">
+          <div class="name">Detailed SEO Extension</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.7</span></div>
+        </div>
+      </div>
+      <p class="desc">One of the most comprehensive free on-page SEO auditing tools. Provides a structured breakdown of every technical SEO element: heading hierarchy (H1–H6), internal vs. external links, images (with alt text), robots meta, canonical tag, hreflang, Open Graph, Twitter Cards, and full Schema/structured data viewer. Highlights all links on-page in color. The Schema viewer shows exactly what structured data is implemented — invaluable for e-commerce and local SEO. Consistently rated as the best free SEO extension in 2025–2026.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Schema viewer: see full structured data on any page</div>
+        <div class="feat"><div class="feat-dot"></div> Hreflang checker: verify international SEO tags</div>
+        <div class="feat"><div class="feat-dot"></div> Heading outline with H1–H6 hierarchy visualization</div>
+        <div class="feat"><div class="feat-dot"></div> Highlights all links in color (internal, external, nofollow)</div>
+      </div>
+      <div class="tags"><span class="tag">Schema</span><span class="tag">Hreflang</span><span class="tag">Headings</span><span class="tag">Free · Best</span></div>
+      <div class="card-foot">
+        <span class="users">👥 100K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/detailed-seo-extension/pfjdepjjfjjahkjfpkcgfmfhmnakjfba" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="ubersuggest keyword research traffic checker domain score SEO score neil patel">
+      <div class="card-top">
+        <div class="emoji-box">💡</div>
+        <div class="info">
+          <div class="name">Ubersuggest — SEO & Keywords</div>
+          <div class="meta"><span class="price freemium">Freemium</span><span class="stars">⭐ 4.4</span></div>
+        </div>
+      </div>
+      <p class="desc">Neil Patel's SEO extension that overlays keyword data in Google search results and shows a site's SEO overview when you visit any domain. Displays search volume, CPC, SEO difficulty, and paid difficulty for every keyword in results. Visiting any site shows domain score, backlinks, organic traffic, and top keywords. Also provides data for YouTube and Amazon searches. The "content ideas" feature shows popular articles in any niche based on social shares and backlinks.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Keyword data: volume, CPC, SEO diff in Google/YouTube/Amazon</div>
+        <div class="feat"><div class="feat-dot"></div> Domain overview: authority, traffic, backlinks on any site</div>
+        <div class="feat"><div class="feat-dot"></div> Content ideas: most shared articles in any niche</div>
+        <div class="feat"><div class="feat-dot"></div> Works across Google, YouTube, and Amazon</div>
+      </div>
+      <div class="tags"><span class="tag">Keywords</span><span class="tag">Domain Score</span><span class="tag">YouTube</span><span class="tag">Content Ideas</span></div>
+      <div class="card-foot">
+        <span class="users">👥 800K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/ubersuggest-seo-and-keywo/nmpgaoofmjlimabncmnmnopjabbflegf" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="SEO minion on-page highlight broken links SERP preview hreflang google search">
+      <div class="gem">💎 Gem</div>
+      <div class="card-top">
+        <div class="emoji-box">👾</div>
+        <div class="info">
+          <div class="name">SEO Minion</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.6</span></div>
+        </div>
+      </div>
+      <p class="desc">A Swiss Army knife of quick SEO checks — all free. On any page: check on-page SEO elements, highlight all links (broken link detection built-in), analyze hreflang tags, and preview the SERP snippet as it would appear in Google. Simulate Google's view from different locations for geo-targeting verification. The SERP preview tool is uniquely useful for checking title/description truncation at exact pixel widths. One of the highest-rated free SEO extensions with no credit system or paywall.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> SERP snippet preview: see exactly how Google displays your page</div>
+        <div class="feat"><div class="feat-dot"></div> Hreflang checker: visual map of international tag implementation</div>
+        <div class="feat"><div class="feat-dot"></div> Broken link highlighter built-in — no separate tool needed</div>
+        <div class="feat"><div class="feat-dot"></div> Geo-simulation: check rankings as if browsing from any country</div>
+      </div>
+      <div class="tags"><span class="tag">SERP Preview</span><span class="tag">Hreflang</span><span class="tag">Geo-Sim</span><span class="tag">Free</span></div>
+      <div class="card-foot">
+        <span class="users">👥 200K+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/seo-minion/giihipjfimkajhlcilipkaoofkgkpoch" target="_blank">Install →</a>
+      </div>
+    </div>
+
+    <div class="card" data-search="tag assistant google analytics gtm GA4 tag verification tracking pixel setup">
+      <div class="card-top">
+        <div class="emoji-box">🏷️</div>
+        <div class="info">
+          <div class="name">Tag Assistant (by Google)</div>
+          <div class="meta"><span class="price free">Free</span><span class="stars">⭐ 4.5</span></div>
+        </div>
+      </div>
+      <p class="desc">Google's official extension for verifying that Google Analytics, Google Tag Manager, Google Ads, and other Google tracking tags are correctly installed on any website. Shows which tags are firing, flags misconfigured or duplicate tags, and provides specific error messages. Invaluable for marketing teams verifying tracking setups, developers implementing GA4, and SEOs checking that tag triggers are firing correctly before and after website changes go live.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-dot"></div> Verifies GA4, GTM, Google Ads, Floodlight tags</div>
+        <div class="feat"><div class="feat-dot"></div> Error messages for misconfigured or duplicate tags</div>
+        <div class="feat"><div class="feat-dot"></div> Shows all tags firing on a page in real-time</div>
+        <div class="feat"><div class="feat-dot"></div> Official Google tool — the most reliable tag verifier</div>
+      </div>
+      <div class="tags"><span class="tag">GA4</span><span class="tag">GTM</span><span class="tag">Tracking</span><span class="tag">Verification</span></div>
+      <div class="card-foot">
+        <span class="users">👥 3M+ users</span>
+        <a class="btn" href="https://chromewebstore.google.com/detail/tag-assistant-legacy-by-g/kejbdjndbnbjgmefkgdddjlbokphdefk" target="_blank">Install →</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p><strong>Chrome Extension Toolkit — 5 Categories · 41 Extensions · 2025–2026</strong></p>
+  <p style="margin-top:8px;color:#3a3a58">Always install from the official Chrome Web Store · Check permissions before installing · 💎 = Underrated gem worth installing</p>
+</footer>
+
+<script>
+let activeCat = 'all';
+
+function setcat(cat, btn){
+  activeCat = cat;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  doFilter();
+}
+
+function doFilter(){
+  const q = document.getElementById('q').value.toLowerCase();
+  document.querySelectorAll('.section').forEach(sec => {
+    const catMatch = activeCat === 'all' || sec.dataset.cat === activeCat;
+    if(!catMatch){ sec.classList.add('hidden-sec'); return; }
+    sec.classList.remove('hidden-sec');
+    let any = false;
+    sec.querySelectorAll('.card').forEach(c => {
+      const s = (c.dataset.search||'') + ' ' + c.innerText.toLowerCase();
+      const show = !q || s.includes(q);
+      c.classList.toggle('hidden-card', !show);
+      if(show) any = true;
+    });
+    if(!any && q) sec.classList.add('hidden-sec');
+  });
+}
+</script>
+</body>
+</html>
